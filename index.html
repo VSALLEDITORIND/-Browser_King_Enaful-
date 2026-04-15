@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boss Enaful - Cyber Hub Pro</title>
+    <style>
+        body { background: #050505; color: #ff0000; font-family: 'Courier New', monospace; margin: 0; padding: 10px; }
+        .dashboard { display: flex; flex-direction: column; gap: 15px; }
+        .box { border: 1px solid #ff0000; padding: 15px; border-radius: 5px; background: #100000; box-shadow: 0 0 10px #ff0000; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 15px; }
+        button { 
+            background: #000; border: 1px solid #ff0000; color: #ff0000; 
+            padding: 8px; cursor: pointer; font-size: 10px; text-transform: uppercase; 
+            transition: 0.3s; border-radius: 3px; display: flex; flex-direction: column; align-items: center;
+        }
+        button:hover { background: #ff0000; color: #000; font-weight: bold; }
+        .dl-text { font-size: 8px; opacity: 0.7; margin-top: 3px; }
+        h3 { text-align: center; margin-top: 0; border-bottom: 1px dashed #ff0000; padding-bottom: 10px; }
+        .status { font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard">
+        <div class="box">
+            <h3>BOSS ENAFUL CYBER SYSTEM</h3>
+            <p class="status">BATTERY: <span id="batt">--%</span></p>
+            <p class="status">TOOLS LOADED: <span style="color: #0f0;" id="count">0</span></p>
+        </div>
+
+        <div class="box">
+            <h3>GLOBAL BROWSERS & PRIVACY HUB (DOWNLOAD READY)</h3>
+            <div class="grid" id="browserGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        const browsers = [
+            // Browser List
+            { name: "Tor Browser", link: "https://www.torproject.org/download/android/" }, { name: "Bromite APK", link: "https://www.bromite.org/" },
+            { name: "Kiwi Browser", link: "https://kiwibrowser.com/" }, { name: "DuckDuckGo", link: "https://duckduckgo.com/app" },
+            { name: "Brave APK", link: "https://brave.com/download/" }, { name: "Vivaldi", link: "https://vivaldi.com/android/" },
+            { name: "Pale Moon", link: "https://www.palemoon.org/" }, { name: "Fennec F-Droid", link: "https://f-droid.org/en/packages/org.mozilla.fennec_fdroid/" },
+            { name: "Mull Browser", link: "https://f-droid.org/en/packages/us.spotas.mull/" }, { name: "Waterfox", link: "https://www.waterfox.net/" },
+            { name: "Iridium", link: "https://iridiumbrowser.de/" }, { name: "Ungoogled", link: "https://ungoogled-software.github.io/" },
+            { name: "Slimjet", link: "https://www.slimjet.com/" }, { name: "Epic Privacy", link: "https://www.epicbrowser.com/" },
+            { name: "Comodo Ice", link: "https://www.comodo.com/home/browsers-toolbars/icedragon-browser.php" }, { name: "Opera Mini", link: "https://www.opera.com/mobile/mini/android" },
+            { name: "Opera GX", link: "https://www.opera.com/gx" }, { name: "Puffin Web", link: "https://www.puffin.com/puffin-browser/" },
+            { name: "Aloha Browser", link: "https://alohabrowser.com/" }, { name: "Dolphin", link: "https://dolphin.com/" },
+            { name: "Maxthon", link: "https://www.maxthon.com/" }, { name: "Soul Browser", link: "https://play.google.com/store/apps/details?id=com.mycompany.app.soulbrowser" },
+            { name: "Via Browser", link: "https://viabrowser.org/" }, { name: "Mint Browser", link: "https://mintbrowser.com/" },
+            { name: "Firefox Focus", link: "https://www.mozilla.org/en-US/firefox/focus/" }, { name: "Samsung Internet", link: "https://www.samsung.com/global/galaxy/apps/samsung-internet/" },
+            { name: "Yandex Browser", link: "https://browser.yandex.com/" }, { name: "Midori", link: "https://astian.org/midori-browser/" },
+            { name: "Midori Web", link: "https://midoriweb.com/" }, { name: "Falkon", link: "https://www.falkon.org/" },
+            { name: "SeaMonkey", link: "https://www.seamonkey-project.org/" }, { name: "Konqueror", link: "https://konqueror.org/" },
+            { name: "Lynx", link: "https://lynx.browser.org/" }, { name: "Links", link: "http://links.twibright.com/" },
+            { name: "NetSurf", link: "https://www.netsurf-browser.org/" }, { name: "Otter Browser", link: "https://otter-browser.org/" },
+            { name: "Qutebrowser", link: "https://qutebrowser.org/" }, { name: "Luakit", link: "https://luakit.github.io/" },
+            { name: "Surf", link: "https://surf.suckless.org/" }, { name: "Uzbl", link: "https://www.uzbl.org/" },
+            { name: "Midori X", link: "https://midori.astian.org/" }, { name: "Basilisk", link: "https://www.basilisk-browser.org/" },
+            { name: "K-Meleon", link: "http://kmeleonbrowser.org/" }, { name: "Avant Browser", link: "http://www.avantbrowser.com/" },
+            { name: "Lunascape", link: "https://www.lunascape.tv/" }, { name: "GreenBrowser", link: "http://www.morequick.com/" },
+            { name: "SlimBrowser", link: "http://www.slimbrowser.net/" }, { name: "Deepnet", link: "http://deepnetexplorer.com/" },
+            { name: "Crazy Browser", link: "http://www.crazybrowser.com/" }, { name: "Maxthon Nitro", link: "https://www.maxthon.com/nitro/" },
+            { name: "Coc Coc", link: "https://coccoc.com/" }, { name: "Naver Whale", link: "https://whale.naver.com/" },
+            { name: "Sleipnir", link: "https://www.fenrir-inc.com/jp/sleipnir/" }, { name: "Kinza", link: "https://www.kinza.jp/en/" },
+            { name: "Cent Browser", link: "https://www.centbrowser.com/" }, { name: "Iron Browser", link: "https://www.srware.net/iron/" },
+            { name: "CoolNovo", link: "http://www.coolnovo.com/" }, { name: "Torch", link: "https://www.torchbrowser.com/" },
+            { name: "Wyzo", link: "http://www.wyzo.com/" }, { name: "Flock", link: "https://flock.com/" },
+            { name: "RockMelt", link: "https://rockmelt.com/" }, { name: "Sunrise", link: "https://sunrisebrowser.com/" },
+            { name: "Amigo", link: "https://amigo.mail.ru/" }, { name: "Browser by X", link: "https://xbrowser.tech/" },
+            { name: "Lightning", link: "https://f-droid.org/en/packages/acr.browser.lightning/" }, { name: "FOSS Browser", link: "https://f-droid.org/en/packages/de.baumann.browser/" },
+            { name: "Privacy Browser", link: "https://f-droid.org/en/packages/com.stoutner.privacybrowser.standard/" }, { name: "Jelly Browser", link: "https://f-droid.org/en/packages/org.lineageos.jelly/" },
+            { name: "Brave Beta", link: "https://play.google.com/store/apps/details?id=com.brave.browser_beta" }, { name: "Firefox Nightly", link: "https://www.mozilla.org/en-US/firefox/channel/android/" },
+            { name: "Chrome Dev", link: "https://www.google.com/chrome/dev/" }, { name: "Chrome Canary", link: "https://www.google.com/chrome/canary/" },
+            { name: "Edge Dev", link: "https://www.microsoft.com/edge" }, { name: "Edge Canary", link: "https://www.microsoftedgeinsider.com/" },
+            { name: "Opera Beta", link: "https://www.opera.com/mobile/beta" }, { name: "Vivaldi Snapshot", link: "https://vivaldi.com/blog/snapshots/android/" },
+            { name: "Kiwi Beta", link: "https://kiwibrowser.com/" }, { name: "DuckDuckGo Beta", link: "https://duckduckgo.com/app" },
+            { name: "Ecosia", link: "https://www.ecosia.org/" }, { name: "Startpage", link: "https://www.startpage.com/" },
+            { name: "Qwant", link: "https://www.qwant.com/" }, { name: "Swisscows", link: "https://swisscows.com/" },
+            { name: "Disconnect", link: "https://disconnect.me/" }, { name: "Ghostery", link: "https://www.ghostery.com/" },
+            { name: "Cliqz", link: "https://cliqz.com/" }, { name: "Tor Network", link: "https://orbot.app/" },
+            { name: "I2P Browser", link: "https://geti2p.net/" }, { name: "ZeroNet", link: "https://zeronet.io/" },
+            { name: "Freenet", link: "https://freenetproject.org/" }, { name: "GNU IceCat", link: "https://www.gnu.org/software/gnuzilla/" },
+            { name: "Abrowser", link: "https://trisquel.info/" }, { name: "Iceweasel", link: "https://www.debian.org/" },
+            { name: "Epiphany", link: "https://wiki.gnome.org/Apps/Web" }, { name: "Rekonq", link: "https://rekonq.kde.org/" },
+            { name: "Arora", link: "https://github.com/arora/arora" }, { name: "Dooble", link: "https://dooble.sourceforge.io/" },
+            { name: "WebPositive", link: "https://www.haiku-os.org/" }, { name: "Dillo", link: "https://www.dillo.org/" },
+            { name: "Links2", link: "http://links.twibright.com/" },
+            // VPN & Privacy Tools
+            { name: "Proton VPN", link: "https://protonvpn.com/" }, { name: "Windscribe", link: "https://windscribe.com/" },
+            { name: "TunnelBear", link: "https://www.tunnelbear.com/" }, { name: "NordVPN", link: "https://nordvpn.com/" },
+            { name: "ExpressVPN", link: "https://www.expressvpn.com/" }, { name: "Surfshark", link: "https://surfshark.com/" },
+            { name: "CyberGhost", link: "https://www.cyberghostvpn.com/" }, { name: "IPVanish", link: "https://www.ipvanish.com/" },
+            { name: "Hide.me", link: "https://hide.me/" }, { name: "Betternet", link: "https://www.betternet.co/" },
+            { name: "Hotspot Shield", link: "https://www.hotspotshield.com/" }, { name: "PrivateVPN", link: "https://privatevpn.com/" },
+            { name: "VyprVPN", link: "https://www.vyprvpn.com/" }, { name: "ZenMate", link: "https://zenmate.com/" },
+            { name: "Hola VPN", link: "https://hola.org/" }, { name: "Psiphon", link: "https://psiphon.ca/" },
+            { name: "SoftEther", link: "https://www.softether.org/" }, { name: "OpenVPN", link: "https://openvpn.net/" },
+            { name: "WireGuard", link: "https://www.wireguard.com/" }, { name: "Shadowsocks", link: "https://shadowsocks.org/" },
+            { name: "Outline VPN", link: "https://getoutline.org/" }, { name: "V2Ray", link: "https://v2fly.org/" },
+            { name: "Lantern", link: "https://getlantern.org/" }, { name: "Speedify", link: "https://speedify.com/" },
+            { name: "KeepSolid", link: "https://vpnunlimited.com/" }, { name: "F-Secure", link: "https://www.f-secure.com/" },
+            { name: "Kaspersky", link: "https://www.kaspersky.com/" }, { name: "Norton VPN", link: "https://norton.com/" },
+            { name: "AVG VPN", link: "https://www.avg.com/" }, { name: "Avast VPN", link: "https://www.avast.com/" },
+            { name: "Bitdefender", link: "https://www.bitdefender.com/" }, { name: "McAfee VPN", link: "https://mcafee.com/" },
+            { name: "SafeShell", link: "https://safeshell.com/" }, { name: "1.1.1.1", link: "https://1.1.1.1/" },
+            { name: "DNS.Watch", link: "https://dns.watch/" }, { name: "Quad9", link: "https://www.quad9.net/" },
+            { name: "NextDNS", link: "https://nextdns.io/" }, { name: "AdGuard DNS", link: "https://adguard.com/" },
+            { name: "Control D", link: "https://controld.com/" }, { name: "BlahDNS", link: "https://blahdns.com/" },
+            { name: "SafeDNS", link: "https://www.safedns.com/" }, { name: "OpenDNS", link: "https://www.opendns.com/" },
+            { name: "Cloudflare", link: "https://www.cloudflare.com/" }, { name: "Google DNS", link: "https://developers.google.com/speed/public-dns" },
+            { name: "Comodo DNS", link: "https://www.comodo.com/" }, { name: "Yandex DNS", link: "https://dns.yandex.com/" },
+            { name: "UncensoredDNS", link: "https://blog.uncensoreddns.org/" }, { name: "LibreDNS", link: "https://libredns.gr/" },
+            { name: "Stahll", link: "https://stahll.com/" }, { name: "CIRA DNS", link: "https://www.cira.ca/" },
+            { name: "Mullvad", link: "https://mullvad.net/" }, { name: "IVPN", link: "https://www.ivpn.net/" },
+            { name: "AirVPN", link: "https://airvpn.org/" }, { name: "AzireVPN", link: "https://www.azirevpn.com/" },
+            { name: "BolehVPN", link: "https://bolehvpn.net/" }, { name: "Cryptostorm", link: "https://cryptostorm.is/" },
+            { name: "Perfect Privacy", link: "https://www.perfect-privacy.com/" }, { name: "Proton Mail", link: "https://proton.me/" },
+            { name: "Tutanota", link: "https://tutanota.com/" }, { name: "Mailfence", link: "https://mailfence.com/" },
+            { name: "StartMail", link: "https://www.startmail.com/" }, { name: "CounterMail", link: "https://countermail.com/" },
+            { name: "Skiff", link: "https://skiff.com/" }, { name: "Posteo", link: "https://posteo.de/" },
+            { name: "Runbox", link: "https://runbox.com/" }, { name: "Hushmail", link: "https://www.hushmail.com/" },
+            { name: "Safe-mail", link: "https://www.safe-mail.net/" }, { name: "Cock.li", link: "https://cock.li/" },
+            { name: "SecMail", link: "https://secmail.pro/" }, { name: "TorGuard", link: "https://torguard.net/" },
+            { name: "PureVPN", link: "https://www.purevpn.com/" }, { name: "Ivacy", link: "https://www.ivacy.com/" },
+            { name: "ZenVPN", link: "https://zenvpn.net/" }, { name: "Seed4.Me", link: "https://seed4.me/" },
+            { name: "KeepSolid", link: "https://vpnunlimited.com/" }, { name: "FastVPN", link: "https://namecheap.com/" },
+            { name: "ZoogVPN", link: "https://zoogvpn.com/" }, { name: "Opera VPN", link: "https://opera.com/" },
+            { name: "SnapVPN", link: "https://snapvpn.io/" }, { name: "Turbo VPN", link: "https://turbovpn.com/" },
+            { name: "SuperVPN", link: "https://supervpn.pro/" }, { name: "ThunderVPN", link: "https://thundervpn.net/" },
+            { name: "FreeVPN", link: "https://freevpn.org/" }, { name: "SkyVPN", link: "https://skyvpn.net/" },
+            { name: "VPN Proxy", link: "https://vpnproxy.master/" }, { name: "SoloVPN", link: "https://solovpn.com/" },
+            { name: "HexaVPN", link: "https://hexavpn.com/" }, { name: "ProxyMaster", link: "https://proxymaster.com/" },
+            { name: "FishVPN", link: "https://fishvpn.com/" }, { name: "SnapVPN", link: "https://snapvpn.org/" },
+            { name: "VPNify", link: "https://vpnify.com/" }, { name: "StarVPN", link: "https://starvpn.com/" },
+            { name: "SecureVPN", link: "https://securevpn.com/" }, { name: "FastVPN", link: "https://fastvpn.com/" },
+            { name: "CloudVPN", link: "https://cloudvpn.com/" }, { name: "NeonVPN", link: "https://neonvpn.com/" },
+            { name: "BlueVPN", link: "https://bluevpn.com/" }, { name: "RedVPN", link: "https://redvpn.com/" }
+        ];
+
+        const grid = document.getElementById('browserGrid');
+        const countSpan = document.getElementById('count');
+        countSpan.innerText = browsers.length;
+
+        browsers.forEach(b => {
+            const btn = document.createElement('button');
+            btn.innerHTML = `<span>${b.name}</span><span class="dl-text">DOWNLOAD APK</span>`;
+            btn.onclick = () => window.open(`https://www.google.com/search?q=download+${encodeURIComponent(b.name)}+apk+official+website`, '_blank');
+            grid.appendChild(btn);
+        });
+
+        if (navigator.getBattery) {
+            navigator.getBattery().then(function(battery) {
+                function update() { document.getElementById('batt').innerText = Math.round(battery.level * 100) + '%'; }
+                update();
+                battery.addEventListener('levelchange', update);
+            });
+        }
+    </script>
+</body>
+</html>
